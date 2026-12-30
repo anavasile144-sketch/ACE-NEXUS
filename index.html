@@ -1,1 +1,204 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACE NEXUS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer;background:#fff;color:#000;border:0;border-radius:7px;padding:11px 16px;font-weight:bold}
+input,textarea{background:#101010;color:#fff;border:1px solid #333;border-radius:7px;padding:12px;width:100%}
+.layout{display:flex;min-height:100vh}
+aside{width:230px;background:#080808;border-right:1px solid #292929;padding:20px;position:fixed;inset:0 auto 0 0;z-index:5}
+.logo{font-size:23px;font-weight:900;letter-spacing:3px;margin:10px 0 35px}
+.nav{display:block;width:100%;text-align:left;background:transparent;color:#fff;border:1px solid transparent;margin:5px 0}
+.nav:hover,.nav.active{background:#191919;border-color:#444;color:#fff}
+main{margin-left:230px;width:calc(100% - 230px);padding:25px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292929;padding-bottom:18px;margin-bottom:30px}
+.page{display:none}.page.active{display:block}
+h1{font-size:32px;margin-bottom:8px}
+.sub{color:#999;margin-bottom:25px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#090909;border:1px solid #292929;border-radius:10px;padding:18px;margin-bottom:16px}
+.card small{color:#aaa}
+.stat{font-size:25px;font-weight:bold;margin:10px 0}
+.terminal{background:#030303;border:1px solid #333;border-radius:10px;padding:15px;font-family:monospace}
+.output{height:240px;overflow:auto;white-space:pre-wrap;line-height:1.6;font-size:13px}
+.line{display:flex;gap:8px;align-items:center;border-top:1px solid #222;padding-top:12px}
+.line input{border:0;background:transparent;font-family:monospace}
+.chat{height:55vh;min-height:300px;overflow:auto;padding:12px;background:#050505;border:1px solid #292929;border-radius:10px;margin-bottom:12px}
+.message{padding:12px;margin:10px 0;border:1px solid #292929;border-radius:9px;white-space:pre-wrap;line-height:1.5}
+.user{background:#181818;margin-left:12%}
+.ai{background:#080808;margin-right:12%}
+.chatbar{display:flex;gap:8px}
+.chatbar input{flex:1}
+.command{padding:14px;border:1px solid #292929;border-radius:8px;background:#090909;margin:8px 0;cursor:pointer}
+.command:hover{background:#1b1b1b}
+.muted{color:#999}
+@media(max-width:700px){
+aside{width:190px;transform:translateX(-100%);transition:.2s}
+aside.open{transform:translateX(0)}
+main{margin-left:0;width:100%;padding:16px}
+.grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside id="sidebar">
+<div class="logo">ACE NEXUS</div>
+<button class="nav active" onclick="showPage('dashboard',this)">◈ Dashboard</button>
+<button class="nav" onclick="showPage('ai',this)">✦ AceAI</button>
+<button class="nav" onclick="showPage('terminal',this)">⌘ Terminal</button>
+<button class="nav" onclick="showPage('commands',this)">▤ Commands</button>
+<button class="nav" onclick="showPage('studio',this)">⌨ Code Studio</button>
+<button class="nav" onclick="showPage('settings',this)">⚙ Settings</button>
+</aside>
+
+<main>
+<header>
+<div>
+<button onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+<strong> ACE NEXUS / SYSTEM</strong>
+</div>
+<span id="clock">ONLINE</span>
+</header>
+
+<section class="page active" id="dashboard">
+<h1>Welcome back, Ace.</h1>
+<p class="sub">Your command environment is ready.</p>
+<div class="grid">
+<div class="card"><small>SYSTEM</small><div class="stat">ONLINE</div></div>
+<div class="card"><small>OWNER</small><div class="stat">ACE</div></div>
+<div class="card"><small>VERSION</small><div class="stat">5.0</div></div>
+</div>
+<div class="card">
+<h3>Welcome to ACE NEXUS</h3>
+<p class="muted">Your personal digital command centre.</p>
+<button onclick="showPage('ai')">OPEN ACEAI</button>
+</div>
+</section>
+
+<section class="page" id="ai">
+<h1>✦ AceAI</h1>
+<p class="sub">The intelligence of ACE NEXUS.</p>
+<div class="card">
+<strong>AceAI Assistant</strong>
+<span class="muted"> · Ready</span>
+</div>
+<div class="chat" id="chat">
+<div class="message ai"><b>AceAI</b><br>Hey Ace! I'm AceAI, your assistant inside ACE NEXUS. What can I help you with?</div>
+</div>
+<div class="chatbar">
+<input id="question" placeholder="Message AceAI..." onkeydown="if(event.key==='Enter')sendMessage()">
+<button onclick="sendMessage()">SEND</button>
+</div>
+<p class="muted">AI connection will be activated after backend setup.</p>
+</section>
+
+<section class="page" id="terminal">
+<h1>Terminal</h1>
+<p class="sub">Execute system commands.</p>
+<div class="terminal">
+<div class="output" id="output">ACE NEXUS v5.0
+System initialized.
+Type /help to begin.</div>
+<div class="line">
+<span>ACE &gt;</span>
+<input id="terminalInput" placeholder="Enter command..." onkeydown="if(event.key==='Enter')runCommand()">
+<button onclick="runCommand()">RUN</button>
+</div>
+</div>
+</section>
+
+<section class="page" id="commands">
+<h1>Command Center</h1>
+<p class="sub">Tap a command to execute it.</p>
+<div id="commandList"></div>
+</section>
+
+<section class="page" id="studio">
+<h1>Code Studio</h1>
+<p class="sub">Write and preview HTML.</p>
+<textarea id="code" rows="12"><!DOCTYPE html>
+<html>
+<body style="background:black;color:white;text-align:center;padding:40px">
+<h1>Hello from ACE NEXUS</h1>
+</body>
+</html></textarea>
+<br><br>
+<button onclick="document.getElementById('preview').srcdoc=document.getElementById('code').value">RUN PREVIEW</button>
+<iframe id="preview" style="width:100%;height:300px;background:white;margin-top:15px;border:1px solid #333"></iframe>
+</section>
+
+<section class="page" id="settings">
+<h1>Settings</h1>
+<p class="sub">ACE NEXUS configuration.</p>
+<div class="card">
+<strong>Appearance</strong>
+<p class="muted">Black background. White text. Monochrome theme.</p>
+<strong>Owner</strong>
+<p class="muted">Ace</p>
+<strong>Website version</strong>
+<p class="muted">5.0</p>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+function showPage(id,button){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));
+if(button)button.classList.add('active');
+document.getElementById('sidebar').classList.remove('open');
+}
+function runCommand(){
+const input=document.getElementById('terminalInput');
+const out=document.getElementById('output');
+const cmd=input.value.trim().toLowerCase();
+if(!cmd)return;
+out.textContent+='\n\nACE > '+cmd+'\n';
+const pages={ '/dashboard':'dashboard','/ai':'ai','/terminal':'terminal','/commands':'commands','/studio':'studio','/settings':'settings'};
+if(cmd==='/help')out.textContent+= '/help /dashboard /ai /terminal /commands /studio /settings /owner /time /clear';
+else if(cmd==='/owner'){out.textContent+='OWNER: ACE';}
+else if(cmd==='/time')out.textContent+=new Date().toLocaleString();
+else if(cmd==='/clear')out.textContent='Terminal cleared.';
+else if(pages[cmd]){showPage(pages[cmd]);out.textContent+='Opening '+pages[cmd];}
+else out.textContent+='Unknown command. Type /help.';
+input.value='';
+out.scrollTop=out.scrollHeight;
+}
+const commands=['/help','/dashboard','/ai','/terminal','/commands','/studio','/settings','/owner','/time','/clear'];
+document.getElementById('commandList').innerHTML=commands.map(c=>'<div class="command" onclick="executeFromList(\''+c+'\')">'+c+'</div>').join('');
+function executeFromList(c){
+if(c==='/ai'){showPage('ai');return;}
+showPage('terminal');
+document.getElementById('terminalInput').value=c;
+runCommand();
+}
+function sendMessage(){
+const input=document.getElementById('question');
+const value=input.value.trim();
+if(!value)return;
+const chat=document.getElementById('chat');
+const user=document.createElement('div');
+user.className='message user';
+user.textContent='You\n'+value;
+chat.appendChild(user);
+const answer=document.createElement('div');
+answer.className='message ai';
+answer.textContent='AceAI\nI’m ready to help, Ace! My live AI connection has not been configured yet. We’ll connect the secure AI backend next.';
+chat.appendChild(answer);
+input.value='';
+chat.scrollTop=chat.scrollHeight;
+}
+document.getElementById('clock').textContent='ONLINE';
+</script>
+</body>
+</html>
+
